@@ -1,5 +1,6 @@
-# SimpleBarometer
-
+<p align="center">
+  <img src="banner_Barometer.png" alt="SimpleBarometer banner" width="100%">
+</p>
 An open-source Android barometric pressure logger with live charts.
 
 ## Download
@@ -29,7 +30,7 @@ Download the latest APK from
 
 Clone the repository and run:
 
-    gradle assembleDebug
+    ./gradlew assembleDebug
 
 The debug APK is generated under:
 
@@ -37,7 +38,7 @@ The debug APK is generated under:
 
 For a release build:
 
-    gradle assembleRelease
+    ./gradlew assembleRelease
 
 Release signing must be configured separately. Do not commit signing keys
 or passwords to the repository.
