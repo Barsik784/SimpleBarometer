@@ -2,6 +2,11 @@
 
 An open-source Android barometric pressure logger with live charts.
 
+## Download
+
+Download the latest APK from
+[GitHub Releases](https://github.com/Barsik784/barometer-ai/releases).
+
 ## Features
 
 - Reads atmospheric pressure from the device's pressure sensor.
