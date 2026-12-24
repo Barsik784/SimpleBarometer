@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="no_changes">Пока нет измерений. Нажми «Старт записи».</string>
+
+    <string name="hpa">Атмосферное давление · hPa</string>
+    <string name="data_loading">Загрузка данных…</string>
+    <string name="begin_record">▶ Старт записи</string>
+    <string name="stop_record">■ Стоп</string>
+    <string name="_1m">1м</string>
+    <string name="_5m">5м</string>
+    <string name="_15m">15м</string>
+    <string name="_30m">30м</string>
+    <string name="_1h">1ч</string>
+    <string name="_24h">24ч</string>
+    <string name="_7d">7д</string>
+    <string name="_30d">30д</string>
+    <string name="all">Всё</string>
+    <string name="Line">Линия</string>
+    <string name="dots">Точки</string>
+    <string name="zone">Область</string>
+    <string name="export_to_csv">Экспорт CSV</string>
+    <string name="fastest_5">Профиль записи: FASTEST · все события усредняются в одну точку за 5 секунд</string>
+    <string name="label_1_dots_count">Каждая точка — среднее всех показаний за 5 секунд, округлённое до 0.00001 hPa.</string>
+    <string name="start_recording">Запуск записи…</string>
+    <string name="record_stop">Запись остановлена</string>
+    <string name="graph">Точек: %1$d  ·  На графике: %2$d</string>
+    <string name="graph_names_1">"  ·  Последнее среднее: %1$s  ·  Частота точек: %2$s"</string>
+    <string name="sensors">"  ·  Датчик: %1$s"</string>
+    <string name="not_Found">не обнаружен</string>
+    <string name="range_of_sensor">"  ·  Диапазон датчика: %1$.2f hPa · minDelay: %2$d µs · FIFO: %3$d"</string>
+    <string name="csv_saved">CSV сохранён</string>
+    <string name="search_bar_sensor">Ищу датчик давления…</string>
+    <string name="bar_sensor_not_found">Барометр не найден на этом устройстве</string>
+    <string name="record_active_5_second">Запись активна · среднее за 5 сек · FASTEST · %1$s</string>
+    <string name="sensor">датчик</string>
+
+
+    <string name="stop">Остановить</string>
+</resources>

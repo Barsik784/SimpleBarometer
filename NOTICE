@@ -1,0 +1,14 @@
+
+Copyright (c) 2026 Barsik784
+
+The SimpleBarometer project source code is distributed under the MIT License.
+See the LICENSE file.
+
+Third-party components:
+This project may use Android SDK, Android Gradle Plugin, Kotlin, Gradle,
+and other third-party components. Those components are NOT relicensed
+under the MIT License by this NOTICE file. Their respective licenses
+and copyright notices remain applicable.
+
+A complete dependency and license inventory must be maintained before
+redistribution of release builds.

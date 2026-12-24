@@ -1,0 +1,14 @@
+SimpleBarometer is an open-source Android application for recording atmospheric pressure using the device's built-in barometer.
+
+Features:
+- Continuous pressure sensor collection while recording.
+- One averaged measurement every 5 seconds.
+- Pressure values rounded to five decimal places.
+- Live-updating pressure chart.
+- Time windows from 1 minute to 30 days, plus full history.
+- Horizontal chart zoom.
+- Local measurement storage.
+- CSV export.
+- Background recording using an Android foreground service.
+
+A compatible device with a barometric pressure sensor is required.

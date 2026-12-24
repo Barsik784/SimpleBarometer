@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SimpleBarometer</string>
+    <string name="no_changes">No measurements yet. Click “Start Recording.”</string>
+    <string name="simplebarometer" translatable="false">SimpleBarometer</string>
+    <string name="hpa">Atmospheric pressure · hPa</string>
+    <string name="data_loading">Loading data…</string>
+    <string name="begin_record">▶ Start record</string>
+    <string name="stop_record">■ Stop</string>
+    <string name="_1m">1m</string>
+
+    <string name="_15m">15m</string>
+    <string name="_30m">30m</string>
+    <string name="_1h">1h</string>
+
+    <string name="_7d">7d</string>
+    <string name="_30d">30d</string>
+    <string name="all">All</string>
+    <string name="Line">Line</string>
+    <string name="dots">Points</string>
+    <string name="zone">Area</string>
+    <string name="export_to_csv">Export to CSV</string>
+    <string name="fastest_5">Data Point Profile: FASTEST · All events are averaged into a single data point over 5 seconds</string>
+    <string name="label_1_dots_count">Each data point represents the average of all readings over a 5-second period, rounded to 0.00001 hPa.</string>
+    <string name="start_recording">Starting recording…</string>
+    <string name="record_stop">Recording stopped</string>
+    <string name="graph">Points: %1$d  ·  On the graph: %2$d</string>
+    <string name="graph_names_1">"  ·  Last average: %1$s  ·  Point frequency: %2$s"</string>
+    <string name="sensors">"  ·  Sensor: %1$s"</string>
+    <string name="not_Found">Not found</string>
+    <string name="range_of_sensor">"  ·  Sensor range: %1$.2f hPa · minDelay: %2$d µs · FIFO: %3$d"</string>
+    <string name="csv_saved">CSV saved</string>
+    <string name="search_bar_sensor">Searching for pressure sensor…</string>
+    <string name="bar_sensor_not_found">No barometer found on this device</string>
+    <string name="record_active_5_second">Recording active · 5-second average · FASTEST · %1$s</string>
+    <string name="sensor">sensor</string>
+    <string name="barometer_recording" translatable="false">Barometer recording</string>
+    <string name="simplebarometer_1" translatable="false">SimpleBarometer</string>
+    <string name="stop">Stop</string>
+    <string name="_5m">5m</string>
+    <string name="_24h">24h</string>
+</resources>

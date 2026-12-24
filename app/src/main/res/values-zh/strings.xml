@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="no_changes">尚未进行测量。请点击“开始记录”。</string>
+
+    <string name="hpa">大气压 · hPa</string>
+    <string name="data_loading">正在加载数据…</string>
+    <string name="begin_record">▶ 开始记录</string>
+    <string name="stop_record">■ 停止</string>
+    <string name="_1m">1分钟</string>
+    <string name="_15m">15分钟</string>
+    <string name="_30m">30分钟</string>
+    <string name="_1h">1小时</string>
+    <string name="_7d">7天</string>
+    <string name="_30d">30天</string>
+    <string name="all">全部</string>
+    <string name="Line">折线图</string>
+    <string name="dots">散点图</string>
+    <string name="zone">面积图</string>
+    <string name="export_to_csv">导出为 CSV</string>
+    <string name="fastest_5">数据点概况：最快值 · 所有事件均按5秒时间段平均计算为单个数据点</string>
+    <string name="label_1_dots_count">每个数据点代表 5 秒内所有读数的平均值，四舍五入至 0.00001 hPa。</string>
+    <string name="start_recording">开始记录…</string>
+    <string name="record_stop">记录已停止</string>
+    <string name="graph">数据点：%1$d  ·  图表上显示：%2$d</string>
+    <string name="graph_names_1">"  ·  最新平均值：%1$s  ·  采样频率：%2$s"</string>
+    <string name="sensors">"  ·  传感器：%1$s"</string>
+    <string name="not_Found">未找到</string>
+    <string name="range_of_sensor">"  ·  传感器量程：%1$.2f hPa · 最小延迟：%2$d µs · FIFO：%3$d"</string>
+    <string name="csv_saved">CSV 已保存</string>
+    <string name="search_bar_sensor">正在搜索气压传感器……</string>
+    <string name="bar_sensor_not_found">未在该设备上找到气压计</string>
+    <string name="record_active_5_second">正在记录 · 5 秒平均值 · 最快 · %1$s</string>
+    <string name="sensor">传感器</string>
+
+
+    <string name="stop">停止</string>
+    <string name="_5m">5m</string>
+    <string name="_24h">24h</string>
+</resources>
