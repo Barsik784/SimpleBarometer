@@ -43,4 +43,8 @@
     <string name="stop">Stop</string>
     <string name="_5m">5m</string>
     <string name="_24h">24h</string>
+    <string name="no_data_period">No data for this period</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_days">%1$d d</string>
 </resources>

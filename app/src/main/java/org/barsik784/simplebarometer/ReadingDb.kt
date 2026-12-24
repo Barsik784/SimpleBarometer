@@ -38,6 +38,24 @@ class ReadingDb(context: Context) : SQLiteOpenHelper(context, "barometer.db", nu
         return out
     }
 
+    fun range(from: Long, to: Long, bucketMs: Long): List<Reading> {
+        val out = ArrayList<Reading>()
+        readableDatabase.rawQuery(
+            "SELECT CAST(AVG(time) AS INTEGER), AVG(pressure) FROM readings " +
+                "WHERE time BETWEEN $from AND $to GROUP BY time / $bucketMs ORDER BY 1", null).use { c ->
+            while (c.moveToNext()) out.add(Reading(c.getLong(0), c.getDouble(1)))
+        }
+        return out
+    }
+
+    fun edge(newest: Boolean): Reading? {
+        val order = if (newest) "DESC" else "ASC"
+        return readableDatabase.rawQuery(
+            "SELECT time, pressure FROM readings ORDER BY time $order LIMIT 1", null).use { c ->
+            if (c.moveToFirst()) Reading(c.getLong(0), c.getDouble(1)) else null
+        }
+    }
+
     fun count(): Long = readableDatabase.rawQuery("SELECT COUNT(*) FROM readings", null).use {
         if (it.moveToFirst()) it.getLong(0) else 0L
     }

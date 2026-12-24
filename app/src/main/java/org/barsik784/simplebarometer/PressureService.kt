@@ -70,6 +70,7 @@ class PressureService : Service(), SensorEventListener {
                 pressureSensor?.name ?: getString(R.string.sensor)
             ))
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_RUNNING, true).apply()
+        running = true
         return START_STICKY
     }
 
@@ -94,6 +95,7 @@ class PressureService : Service(), SensorEventListener {
     }
 
     private fun stopLogging() {
+        running = false
         handler.removeCallbacks(aggregateRunnable)
         // Discard an incomplete window: saved points always represent a full 5-second interval.
         pressureSum = 0.0
@@ -136,6 +138,9 @@ class PressureService : Service(), SensorEventListener {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        // True while this process is actually recording.
+        @Volatile var running = false
+            private set
         const val ACTION_STOP = "com.example.barometerai.STOP"
         const val CHANNEL_ID = "barometer_recording"
         const val NOTIFICATION_ID = 701

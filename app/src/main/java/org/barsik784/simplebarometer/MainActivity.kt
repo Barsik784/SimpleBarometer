@@ -21,8 +21,9 @@ class MainActivity : Activity() {
     private lateinit var db: ReadingDb
     private lateinit var chart: ChartView
     private lateinit var stats: TextView
-    private lateinit var scroll: HorizontalScrollView
-    private var allReadings: List<Reading> = emptyList()
+    private lateinit var recordButton: Button
+    private lateinit var rangeLabel: TextView
+    private lateinit var rangeBar: SeekBar
     private var graphMode = 0
     // 0 means all history; otherwise this is the selected chart window in milliseconds.
     private var rangeMs = 60L * 60L * 1000L
@@ -65,18 +66,16 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(17, 22, 30))
 
             setOnApplyWindowInsetsListener { view, insets ->
-                val topInset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    insets.getInsets(WindowInsets.Type.statusBars()).top
-                } else {
-                    0
+                var topInset = 0
+                var bottomInset = 0
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val bars = insets.getInsets(
+                        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                    topInset = bars.top
+                    bottomInset = bars.bottom
                 }
-
-                view.setPadding(
-                    16,
-                    20 + topInset,
-                    16,
-                    12
-                )
+                val gap = (12 * resources.displayMetrics.density).toInt()
+                view.setPadding(16, 20 + topInset, 16, gap + bottomInset)
 
                 insets
             }
@@ -90,8 +89,13 @@ class MainActivity : Activity() {
         root.addView(stats)
 
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        actions.addView(btn(getString(R.string.begin_record)) { startRecorder() }, weight())
-        actions.addView(btn(getString(R.string.stop_record)) { stopRecorder() }, weight())
+        recordButton = btn("") {
+            val start = !PressureService.running
+            if (start) startRecorder() else stopRecorder()
+            showRecordState(start)
+        }
+        showRecordState(PressureService.running)
+        actions.addView(recordButton, weight())
         root.addView(actions)
 
         val shortRanges = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -99,7 +103,7 @@ class MainActivity : Activity() {
             getString(R.string._5m) to 5L * 60_000L,
             getString(R.string._15m) to 15L * 60_000L, getString(R.string._30m) to 30L * 60_000L)
             .forEach { (name, duration) ->
-                shortRanges.addView(btn(name) { rangeMs = duration; refresh() }, weight())
+                shortRanges.addView(btn(name) { selectRange(duration) }, weight())
             }
         root.addView(shortRanges)
 
@@ -110,7 +114,7 @@ class MainActivity : Activity() {
             getString(R.string._30d) to 30L * 24L * 60L * 60_000L,
             getString(R.string.all) to 0L)
             .forEach { (name, duration) ->
-                longRanges.addView(btn(name) { rangeMs = duration; refresh() }, weight())
+                longRanges.addView(btn(name) { selectRange(duration) }, weight())
             }
         root.addView(longRanges)
 
@@ -118,23 +122,33 @@ class MainActivity : Activity() {
         listOf(getString(R.string.Line), getString(R.string.dots), getString(R.string.zone)).forEachIndexed { i, name ->
             modes.addView(btn(name) { graphMode = i; chart.mode = i }, weight())
         }
-        modes.addView(btn("−") { chart.pointSpacingDp -= 1f }, weight())
-        modes.addView(btn("+") { chart.pointSpacingDp += 1f }, weight())
         root.addView(modes)
 
-        scroll = HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = true
-            setBackgroundColor(Color.rgb(17,22,30))
-        }
         chart = ChartView(this)
-        scroll.addView(chart, ViewGroup.LayoutParams.WRAP_CONTENT, (280 * resources.displayMetrics.density).toInt())
-        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(chart, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+        rangeLabel = text("", 14f).apply { gravity = Gravity.CENTER }
+        root.addView(rangeLabel)
+        rangeBar = SeekBar(this).apply {
+            max = BAR_STEPS
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val ms = MIN_RANGE * Math.pow(MAX_RANGE.toDouble() / MIN_RANGE, progress.toDouble() / BAR_STEPS)
+                    rangeMs = Math.round(ms / MIN_RANGE) * MIN_RANGE
+                    refresh()
+                }
+                override fun onStartTrackingTouch(bar: SeekBar) {}
+                override fun onStopTrackingTouch(bar: SeekBar) {}
+            })
+        }
+        root.addView(rangeBar)
 
         root.addView(btn(getString(R.string.export_to_csv)) { exportCsv() })
         root.addView(text(getString(R.string.fastest_5), 12f))
         root.addView(text(getString(R.string.label_1_dots_count), 12f))
         setContentView(root)
-        refresh()
+        selectRange(rangeMs)
     }
 
     private fun weight() = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -142,6 +156,29 @@ class MainActivity : Activity() {
         text = title
         textSize = 11f
         setOnClickListener { click() }
+    }
+
+    private fun showRecordState(recording: Boolean) {
+        recordButton.text = getString(if (recording) R.string.stop_record else R.string.begin_record)
+    }
+
+    // duration == 0 means all history (slider goes to the far right).
+    private fun selectRange(duration: Long) {
+        rangeMs = duration
+        val position = if (duration == 0L) 1.0 else
+            Math.log(duration.toDouble() / MIN_RANGE) / Math.log(MAX_RANGE.toDouble() / MIN_RANGE)
+        rangeBar.progress = Math.round(position * BAR_STEPS).toInt()
+        refresh()
+    }
+
+    private fun rangeText(): String {
+        if (rangeMs == 0L) return getString(R.string.all)
+        val minutes = (rangeMs / 60_000L).toInt()
+        val parts = listOf(
+            R.string.duration_days to minutes / 1440,
+            R.string.duration_hours to minutes % 1440 / 60,
+            R.string.duration_minutes to minutes % 60)
+        return parts.filter { it.second > 0 }.joinToString(" ") { getString(it.first, it.second) }
     }
 
     private fun startRecorder() {
@@ -156,17 +193,21 @@ class MainActivity : Activity() {
     }
 
     private fun refresh() {
-        allReadings = db.all()
         val now = System.currentTimeMillis()
-        val shown = if (rangeMs == 0L) allReadings else allReadings.filter { it.time >= now - rangeMs }
-        chart.timeWindowMs = rangeMs
-        chart.readings = shown
+        val first = db.edge(false)
+        val last = db.edge(true)
+        val total = db.count()
+        val from = if (rangeMs > 0L) now - rangeMs else first?.time ?: (now - MIN_RANGE)
+        // At most about 1000 points on screen: average older data into buckets.
+        val bucket = ((now - from) / 1000L).coerceAtLeast(5_000L)
+        val shown = db.range(from, now, bucket)
+        chart.show(shown, from, now, (bucket * 5 / 2).coerceAtLeast(15_000L))
+        rangeLabel.text = rangeText()
+        showRecordState(PressureService.running)
         val sensor = (getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager).getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE)
-        val first = allReadings.firstOrNull()
-        val last = allReadings.lastOrNull()
-        val avgMs = if (allReadings.size > 1) (last!!.time - first!!.time).toDouble() / (allReadings.size - 1) else 0.0
+        val avgMs = if (total > 1) (last!!.time - first!!.time).toDouble() / (total - 1) else 0.0
         val hz = if (avgMs > 0) 1000.0 / avgMs else 0.0
-        stats.text = getString(R.string.graph, allReadings.size, shown.size) +
+        stats.text = getString(R.string.graph, total, shown.size) +
             getString(
                 R.string.graph_names_1,
                 last?.let { String.format(Locale.US, "%.5f hPa", it.pressure) } ?: "—",
@@ -214,5 +255,10 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    companion object { private var pendingCsv = "" }
+    companion object {
+        private var pendingCsv = ""
+        private const val MIN_RANGE = 60_000L
+        private const val MAX_RANGE = 30L * 24L * 60L * 60_000L
+        private const val BAR_STEPS = 1000
+    }
 }
