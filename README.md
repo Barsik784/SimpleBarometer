@@ -50,6 +50,12 @@ Measurements are stored locally by the application.
 Review the Android manifest and application source code to verify all
 permissions, data flows, and background-service behavior before release.
 
+## Appearance
+
+<p align="left">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/main_screen_en.png" width="300" alt="Main screen">
+</p>
+
 ## License
 
 SimpleBarometer source code is licensed under the MIT License.
