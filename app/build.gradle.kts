@@ -1,7 +1,8 @@
 import java.util.Properties
 
 val appConfig = Properties().apply {
-    file("../app-config.properties").inputStream().use { load(it) }
+    rootProject.file("app-config.properties").inputStream().use { load(it) }
+    rootProject.file("version.properties").inputStream().use { load(it) }
 }
 
 fun configString(key: String) =
