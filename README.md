@@ -54,6 +54,7 @@ permissions, data flows, and background-service behavior before release.
 
 <p align="left">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/main_screen_en.png" width="300" alt="Main screen">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/about_en.png" width="300" alt="Settings screen">
 </p>
 
 ## License
