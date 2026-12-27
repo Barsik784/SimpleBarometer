@@ -38,6 +38,7 @@ class PressureService : Service(), SensorEventListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopLogging()
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_RUNNING, false).apply()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -103,7 +104,6 @@ class PressureService : Service(), SensorEventListener {
         manager.unregisterListener(this)
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_RUNNING, false).apply()
     }
 
     private fun createChannel() {
@@ -118,11 +118,17 @@ class PressureService : Service(), SensorEventListener {
         val stop = Intent(this, PressureService::class.java).setAction(ACTION_STOP)
         val pending = PendingIntent.getService(this, 1, stop,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val open = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val openPending = PendingIntent.getActivity(this, 2, open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL_ID)
+            .setContentIntent(openPending)
             .setContentTitle(getString(R.string.simplebarometer_1))
             .setContentText(message)
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
+            .addAction(Notification.Action.Builder(null, getString(R.string.open), openPending).build())
             .addAction(Notification.Action.Builder(null, getString(R.string.stop), pending).build())
             .build()
     }

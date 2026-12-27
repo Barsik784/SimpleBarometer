@@ -47,4 +47,11 @@
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours">%1$d h</string>
     <string name="duration_days">%1$d d</string>
+    <string name="open">Open</string>
+    <string name="about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">An open-source barometric pressure logger with live charts and CSV export.</string>
+    <string name="about_privacy">Measurements are stored on your device. The app has no internet permission.</string>
+    <string name="about_developer">Developer: Barsik784 (AI-assisted development)</string>
+    <string name="about_license">License</string>
 </resources>

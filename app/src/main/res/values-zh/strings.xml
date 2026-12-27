@@ -42,4 +42,11 @@
     <string name="duration_minutes">%1$d分钟</string>
     <string name="duration_hours">%1$d小时</string>
     <string name="duration_days">%1$d天</string>
+    <string name="open">打开</string>
+    <string name="about">关于</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_description">开源气压记录器，支持实时图表和 CSV 导出。</string>
+    <string name="about_privacy">测量数据存储在您的设备上。本应用没有联网权限。</string>
+    <string name="about_developer">开发者：Barsik784（AI 辅助开发）</string>
+    <string name="about_license">许可证</string>
 </resources>

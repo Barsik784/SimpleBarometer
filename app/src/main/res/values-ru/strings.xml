@@ -41,4 +41,11 @@
     <string name="duration_minutes">%1$d мин</string>
     <string name="duration_hours">%1$d ч</string>
     <string name="duration_days">%1$d д</string>
+    <string name="open">Открыть</string>
+    <string name="about">О приложении</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">Регистратор атмосферного давления с открытым исходным кодом: живые графики и экспорт в CSV.</string>
+    <string name="about_privacy">Измерения хранятся на устройстве. У приложения нет разрешения на доступ в интернет.</string>
+    <string name="about_developer">Разработчик: Barsik784 (разработка с помощью ИИ)</string>
+    <string name="about_license">Лицензия</string>
 </resources>

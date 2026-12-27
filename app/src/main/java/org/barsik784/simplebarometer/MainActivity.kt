@@ -2,7 +2,11 @@ package org.barsik784.simplebarometer
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -83,7 +87,13 @@ class MainActivity : Activity() {
         fun text(s: String, size: Float = 16f): TextView = TextView(this).apply {
             text = s; textSize = size; setTextColor(Color.WHITE); setPadding(4,8,4,8)
         }
-        root.addView(text(getString(R.string.simplebarometer), 24f))
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(text(getString(R.string.simplebarometer), 24f), weight())
+        header.addView(btn(getString(R.string.about)) { showAbout() })
+        root.addView(header)
         root.addView(text(getString(R.string.hpa), 14f))
         stats = text(getString(R.string.data_loading), 14f)
         root.addView(stats)
@@ -131,6 +141,17 @@ class MainActivity : Activity() {
         root.addView(rangeLabel)
         rangeBar = SeekBar(this).apply {
             max = BAR_STEPS
+            progressDrawable = getDrawable(R.drawable.seek_track)
+            thumb = getDrawable(R.drawable.seek_thumb)
+            // The theme tint would repaint the custom drawables.
+            progressTintList = null
+            progressBackgroundTintList = null
+            thumbTintList = null
+            splitTrack = false
+            minimumHeight = (40 * resources.displayMetrics.density).toInt()
+            val side = (16 * resources.displayMetrics.density).toInt()
+            val vertical = (8 * resources.displayMetrics.density).toInt()
+            setPadding(side, vertical, side, vertical)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
                     if (!fromUser) return
@@ -160,6 +181,9 @@ class MainActivity : Activity() {
 
     private fun showRecordState(recording: Boolean) {
         recordButton.text = getString(if (recording) R.string.stop_record else R.string.begin_record)
+        val color = if (recording) Color.rgb(198, 40, 40) else Color.rgb(46, 125, 50)
+        recordButton.backgroundTintList = ColorStateList.valueOf(color)
+        recordButton.setTextColor(Color.WHITE)
     }
 
     // duration == 0 means all history (slider goes to the far right).
@@ -203,7 +227,8 @@ class MainActivity : Activity() {
         val shown = db.range(from, now, bucket)
         chart.show(shown, from, now, (bucket * 5 / 2).coerceAtLeast(15_000L))
         rangeLabel.text = rangeText()
-        showRecordState(PressureService.running)
+        showRecordState(PressureService.running ||
+            getSharedPreferences(PressureService.PREFS, MODE_PRIVATE).getBoolean(PressureService.KEY_RUNNING, false))
         val sensor = (getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager).getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE)
         val avgMs = if (total > 1) (last!!.time - first!!.time).toDouble() / (total - 1) else 0.0
         val hz = if (avgMs > 0) 1000.0 / avgMs else 0.0
@@ -219,6 +244,35 @@ class MainActivity : Activity() {
                 sensor?.minDelay ?: -1,
                 sensor?.fifoMaxEventCount ?: 0
             )
+    }
+
+    private fun showAbout() {
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        val license = resources.openRawResource(R.raw.license).bufferedReader().use { it.readText() }
+        val content = TextView(this).apply {
+            text = listOf(
+                getString(R.string.about_version, version),
+                getString(R.string.about_description),
+                getString(R.string.about_privacy),
+                getString(R.string.about_developer),
+                SOURCE_URL,
+                getString(R.string.about_license),
+                // Join hard-wrapped lines so the text fits narrow screens.
+                license.trim().replace(Regex("(?<!\\n)\\n(?!\\n)"), " ")
+            ).joinToString("\n\n")
+            textSize = 14f
+            setPadding(pad, pad / 2, pad, pad / 2)
+            autoLinkMask = Linkify.WEB_URLS
+            movementMethod = LinkMovementMethod.getInstance()
+        }
+        // autoLinkMask applies to text set after it.
+        content.text = content.text.toString()
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle(getString(R.string.simplebarometer))
+            .setView(ScrollView(this).apply { addView(content) })
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun exportCsv() {
@@ -245,9 +299,19 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        resumeRecording()
         if (::chart.isInitialized) refresh()
         refreshHandler.removeCallbacks(refreshTask)
         refreshHandler.postDelayed(refreshTask, 5_000L)
+    }
+
+    // The flag stays set if Android killed the app while it was recording.
+    private fun resumeRecording() {
+        val prefs = getSharedPreferences(PressureService.PREFS, MODE_PRIVATE)
+        if (!PressureService.running && prefs.getBoolean(PressureService.KEY_RUNNING, false)) {
+            startRecorder()
+            showRecordState(true)
+        }
     }
 
     override fun onPause() {
@@ -257,6 +321,7 @@ class MainActivity : Activity() {
 
     companion object {
         private var pendingCsv = ""
+        private const val SOURCE_URL = "https://github.com/Barsik784/SimpleBarometer"
         private const val MIN_RANGE = 60_000L
         private const val MAX_RANGE = 30L * 24L * 60L * 60_000L
         private const val BAR_STEPS = 1000
